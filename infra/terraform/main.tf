@@ -18,6 +18,13 @@ resource "docker_container" "api" {
   image = data.docker_image.api.id
   env   = ["VERSION=v1"]
 
+  read_only     = true
+  security_opts = ["no-new-privileges:true"]
+
+  capabilities {
+    drop = ["ALL"]
+  }
+
   ports {
     internal = 8080
     external = 8081

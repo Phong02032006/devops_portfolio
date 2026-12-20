@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
   Event[Push, pull request to main or manual run] --> A[Unit tests and Python rollback]
-  Event --> B[Compose, Terraform and Kubernetes validation]
+  Event --> B[Compose and Kubernetes validation plus local Terraform deployment]
   A --> Gate{Both pass?}
   B --> Gate
   Gate -->|Yes| C[Docker recovery and monitoring]

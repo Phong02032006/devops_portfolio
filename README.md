@@ -70,6 +70,10 @@ Rollback verified: v1 is healthy again.
 to main, and manual runs from the Actions tab. API tests and the rollback
 rehearsal run alongside Compose, Terraform and Kubernetes validation.
 
+The infrastructure job uses Terraform to create a Docker container on the
+runner, check health and version on loopback, require a second plan with no
+changes, and destroy the container. No cloud provider or remote state is used.
+
 After validation, two disposable environments exercise the same API:
 
 - **Docker:** start v1, replace it with a deliberately unhealthy v2 image,
@@ -89,10 +93,23 @@ tag in the job summary. Pull requests and manual runs never publish. New
 packages may be private even when the source repository is public.
 
 The workflow uses standard Ubuntu runners, not larger runners or persistent
-servers. It does not apply Terraform, provision cloud resources or upload
+servers. It does not provision cloud resources or upload
 artifacts. GitHub currently provides [standard public runners](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 and [GHCR storage and bandwidth](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
 for free. Recheck billing before changing repository visibility or runner type.
+
+## Runtime safeguards
+
+CI checks that the image runs as a non-root user. The Compose, Terraform
+and Kubernetes API containers use a read-only root filesystem, drop all
+Linux capabilities and block privilege escalation. The Kubernetes pod also
+uses the runtime default seccomp profile, has CPU and memory requests and
+limits, and does not mount a service account token.
+
+[Dependabot](.github/dependabot.yml) checks GitHub Actions, the API base
+image, Compose images and Terraform providers weekly. Updates are proposed
+as pull requests, not merged automatically. Actions are pinned to commits;
+the Terraform provider lock file records the selected version and checksums.
 
 ## Explore the platform
 

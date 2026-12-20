@@ -5,7 +5,7 @@
 
 ## CV bullets
 
-- Built a GitHub Actions pipeline that validates Terraform and Kubernetes manifests, tests Docker and kind deployments, and publishes commit-tagged images to GitHub Container Registry.
+- Built a GitHub Actions pipeline that tests Terraform deployments and validates Kubernetes manifests, tests Docker and kind deployments, and publishes commit-tagged images to GitHub Container Registry.
 - Tested recovery from an HTTP 503 release by restoring the original Docker container and verifying that a Kubernetes Service kept routing to healthy v1 during a stalled rollout.
 - Provisioned Grafana and Prometheus, injected an API outage, and automated checks for alert firing, service recovery and alert resolution.
 
@@ -21,4 +21,4 @@
    does not replace a client-facing health check.
 4. Show the release job. A commit tag identifies the source; the registry digest
    identifies the actual published image. The lab is temporary, not a hosted
-   production service. Terraform is validated, not applied, in CI.
+   production service. Terraform manages only a disposable Docker container in CI.
