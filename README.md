@@ -1,10 +1,38 @@
-# Release Lab | Local DevOps Portfolio
+# Release Lab · Deployment recovery with Docker and Kubernetes
 
-**Can a release pipeline detect a broken build and restore the last working version?**
-This lab runs that experiment on a laptop. The core demo uses real HTTP requests
-and local Python processes. It needs no cloud account, credentials, or paid runner.
+[![Release Lab on main](https://github.com/Phong02032006/devops_portfolio/actions/workflows/release-lab.yml/badge.svg?branch=main)](https://github.com/Phong02032006/devops_portfolio/actions/workflows/release-lab.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](app/server.py)
+
+**What happens when a new release starts but returns HTTP 503?** This lab
+runs the same failure two ways. Docker restores the previous container after a
+brief interruption. Kubernetes keeps v1 in service while v2 fails readiness.
+A separate outage drill checks that monitoring detects and clears an alert.
+
+[Architecture](docs/architecture.md) · [Incident report](docs/incident.md) ·
+[Watch the demo](docs/assets/recovery.mp4) · [CV and interview notes](docs/portfolio.md)
+
+![Grafana showing a healthy scrape after recovery](docs/assets/recovered.png)
+
+## Verified release
+
+[The first published build](https://github.com/Phong02032006/devops_portfolio/actions/runs/50605935677)
+passed both recovery exercises before publishing to GHCR. To pull that exact
+image with Docker, use its digest (registry access may require sign-in):
+
+```sh
+docker pull ghcr.io/phong02032006/devops_portfolio@sha256:42caa64c1de9900035e4cc8b4f9fb507a3af0a53559668cdcc9955af647c3b14
+```
+
+No registry access is needed for the local demo.
 
 ## Run the incident
+
+On Windows, reproduce the API checks in PowerShell:
+
+```powershell
+py -m unittest discover -s app -v
+py scripts/demo.py
+```
 
 From the repository root on Linux or macOS, with Python 3.10+:
 
@@ -65,13 +93,6 @@ servers. It does not apply Terraform, provision cloud resources or upload
 artifacts. GitHub currently provides [standard public runners](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 and [GHCR storage and bandwidth](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
 for free. Recheck billing before changing repository visibility or runner type.
-
-On Windows, reproduce the API checks in PowerShell:
-
-```powershell
-py -m unittest discover -s app -v
-py scripts/demo.py
-```
 
 ## Explore the platform
 
