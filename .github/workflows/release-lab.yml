@@ -1,0 +1,68 @@
+name: Release Lab
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: API and rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make check
+
+  infrastructure:
+    name: Infrastructure validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose --profile monitoring config --quiet
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - name: Validate Terraform without deploying resources
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: Validate Kubernetes manifests against 1.32
+        run: |
+          curl -fsSL --retry 3 https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz -o kube.tar.gz
+          echo "c31518ddd122663b3f3aa874cfe8178cb0988de944f29c74a0b9260920d115d3  kube.tar.gz" | sha256sum -c -
+          tar -xzf kube.tar.gz kubeconform
+          ./kubeconform -strict -summary -kubernetes-version 1.32.0 infra/minikube
+
+  deploy:
+    name: Temporary Compose deployment
+    needs: [test, infrastructure]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose up --build -d
+      - name: Verify the API through Nginx
+        shell: bash
+        run: |
+          base=http://127.0.0.1:8080
+          curl -fsS --retry 12 --retry-delay 2 --retry-all-errors "$base/health" | jq -e '.status == "healthy"'
+          curl -fsS "$base/version" | jq -e '.version == "v1"'
+          curl -fsS "$base/metrics" | grep -E '^release_requests_total [0-9]+$'
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down --volumes
