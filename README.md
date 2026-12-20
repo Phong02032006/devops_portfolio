@@ -36,6 +36,24 @@ v1: /health returned HTTP 200
 Rollback verified: v1 is healthy again.
 ```
 
+## GitHub Actions
+
+[Release Lab](https://github.com/Phong02032006/devops_portfolio/actions/workflows/release-lab.yml) runs on pushes, pull requests
+to main, and manual runs from the Actions tab. API tests and the rollback
+rehearsal run alongside Compose, Terraform and Kubernetes validation.
+
+Once both jobs pass, the runner builds the API image, starts the API and Nginx,
+and checks health, version and metrics through the proxy. It removes the stack
+even after a failed check. This deployment is temporary: no public endpoint,
+registry push, Terraform apply or cloud credentials are involved.
+
+On Windows, reproduce the API checks in PowerShell:
+
+```powershell
+py -m unittest discover -s app -v
+py scripts/demo.py
+```
+
 ## Explore the platform
 
 - **Local CI:** create a Jenkins Pipeline from SCM using [Jenkinsfile](Jenkinsfile)
