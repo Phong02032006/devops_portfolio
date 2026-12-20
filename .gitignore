@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.pem
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,0 +1,45 @@
+{
+  "uid": "release-api",
+  "title": "Release API",
+  "schemaVersion": 41,
+  "editable": false,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "API metrics scrape",
+      "description": "A successful scrape does not imply release readiness.",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "up{job=\"api\"}", "instant": true, "range": false }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "Down", "color": "red" },
+                "1": { "text": "Up", "color": "green" }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Requests since API startup",
+      "gridPos": { "x": 6, "y": 0, "w": 18, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(release_requests_total{job=\"api\"})", "legendFormat": "Requests" }
+      ]
+    }
+  ]
+}
