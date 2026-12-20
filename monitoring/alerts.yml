@@ -1,0 +1,8 @@
+groups:
+  - name: release-api
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 10s
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.instance }}"

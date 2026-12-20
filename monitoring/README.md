@@ -35,6 +35,25 @@ docker compose --profile monitoring ps
 startup** shows the cumulative `release_requests_total` counter, including Prometheus scrapes. It resets
 when the API restarts.
 
+## Test alert firing and recovery
+
+With the monitoring profile running, use a disposable local or CI stack only.
+This test **stops the API** briefly. It requires Bash, curl, jq and GNU timeout.
+
+```sh
+bash scripts/monitoring-test.sh
+```
+
+The test checks the provisioned dashboard and queries Prometheus through
+Grafana before, during and after the outage. The [ApiDown rule](http://127.0.0.1:9090/alerts)
+evaluates every five seconds and fires after `up{job="api"} == 0` persists
+for ten seconds. It clears once scraping succeeds again. The test also checks
+`/health` through Nginx before and after the outage. Each check retries for
+up to one minute. On failure during the outage the script attempts to restart
+the API. No external notification service or cloud resources are required.
+
+## Cleanup
+
 Stop the entire stack and remove its disposable data volumes:
 
 ```sh
