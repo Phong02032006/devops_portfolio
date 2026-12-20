@@ -42,10 +42,29 @@ Rollback verified: v1 is healthy again.
 to main, and manual runs from the Actions tab. API tests and the rollback
 rehearsal run alongside Compose, Terraform and Kubernetes validation.
 
-Once both jobs pass, the runner builds the API image, starts the API and Nginx,
-and checks health, version and metrics through the proxy. It removes the stack
-even after a failed check. This deployment is temporary: no public endpoint,
-registry push, Terraform apply or cloud credentials are involved.
+After validation, two disposable environments exercise the same API:
+
+- **Docker:** start v1, replace it with a deliberately unhealthy v2 image,
+  then restore the original container on failure. The check requires an HTTP
+  503 from v2 and a healthy v1 after recovery. Compose separately tests the
+  Nginx proxy, Grafana and a Prometheus alert during a real API outage.
+- **Kubernetes:** create a single-node kind cluster, load the local image and
+  apply the Minikube manifests. Check that the unready v2 pod returns 503
+  while the Service still serves v1, undo the rollout and delete the cluster.
+
+### Image releases
+
+Only a push to public `main` that passes both environments can publish to
+GitHub Container Registry. The release job smoke-tests the image before pushing
+`ghcr.io/phong02032006/devops_portfolio:sha-<full-commit-sha>`. Find the exact
+tag in the job summary. Pull requests and manual runs never publish. New
+packages may be private even when the source repository is public.
+
+The workflow uses standard Ubuntu runners, not larger runners or persistent
+servers. It does not apply Terraform, provision cloud resources or upload
+artifacts. GitHub currently provides [standard public runners](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+and [GHCR storage and bandwidth](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
+for free. Recheck billing before changing repository visibility or runner type.
 
 On Windows, reproduce the API checks in PowerShell:
 
