@@ -1,6 +1,10 @@
 services:
   api:
     build: ./app
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     expose:
       - "8080"
 
