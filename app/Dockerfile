@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.15-slim
 ENV HOST=0.0.0.0
 WORKDIR /app
 COPY server.py .
